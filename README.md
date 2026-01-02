@@ -67,3 +67,75 @@ task-tracker/
 │   ├── controllers/
 │   ├── validators/
 │   └── server.js
+
+🚀 Getting Started
+🔧 Backend Setup
+cd backend
+npm install
+npm run dev
+
+------------------------------------------------------------
+
+Backend runs by default on:
+http://localhost:5000
+
+📱 Flutter Setup
+cd frontend
+flutter pub get
+flutter run
+
+Supported Platforms
+
+Flutter Web (Chrome / Edge)
+
+Android Emulator / Physical Device
+
+
+🌐 API Overview
+Task Endpoints
+POST   /api/tasks
+GET    /api/tasks
+GET    /api/tasks/:id
+PUT    /api/tasks/:id
+DELETE /api/tasks/:id
+GET    /api/tasks?userId=USER_ID
+
+Task Status Enum
+pending
+in_progress
+done
+
+
+🎨 UI Design Notes
+
+Card-based layout with a cream background for visual separation
+
+Bold task titles for hierarchy
+
+Inline dropdown for task status updates
+
+Clean admin and user dashboards
+
+Inspired by modern task management tools (e.g. Monday.com)
+
+
+🧠 Lessons & Highlights
+
+Frontend ↔ Backend contract consistency
+
+Handling async state and UI refresh
+
+Debugging validation and enum mismatches
+
+Cross-platform Flutter development
+
+Clean separation of concerns (MVC pattern on backend)
+
+
+📌 Notes
+
+Authentication is intentionally simplified for educational purposes
+
+Admin login uses a hardcoded password
+
+Designed as a school / learning project, not production-ready auth
