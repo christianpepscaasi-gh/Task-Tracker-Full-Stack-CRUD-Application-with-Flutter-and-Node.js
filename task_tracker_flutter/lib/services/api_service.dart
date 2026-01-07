@@ -20,11 +20,32 @@ class ApiService {
     return data.map((e) => User.fromJson(e)).toList();
   }
 
-  static Future<void> deleteUser(String id) async {
-    final res = await http.delete(Uri.parse("$baseUrl/users/$id"));
+  static Future<void> deleteUser(String userId) async {
+    final res = await http
+        .delete(Uri.parse("$baseUrl/users/$userId"))
+        .timeout(const Duration(seconds: 10));
 
     if (res.statusCode != 200 && res.statusCode != 204) {
-      throw Exception("Failed to delete user");
+      throw Exception("Delete user failed");
+    }
+  }
+
+  /* ========================================= */
+  static Future<void> createUser(Map<String, dynamic> body) async {
+    print("📤 CREATE USER BODY: $body");
+
+    final res = await http
+        .post(
+          Uri.parse("$baseUrl/users"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 10));
+
+    print("📥 RESPONSE ${res.statusCode}: ${res.body}");
+
+    if (res.statusCode != 201 && res.statusCode != 200) {
+      throw Exception("Create user failed");
     }
   }
 
@@ -69,7 +90,9 @@ class ApiService {
   }
 
   static Future<void> deleteTask(String taskId) async {
-    final res = await http.delete(Uri.parse("$baseUrl/tasks/$taskId"));
+    final res = await http
+        .delete(Uri.parse("$baseUrl/tasks/$taskId"))
+        .timeout(const Duration(seconds: 10));
 
     if (res.statusCode != 200 && res.statusCode != 204) {
       throw Exception("Delete failed");

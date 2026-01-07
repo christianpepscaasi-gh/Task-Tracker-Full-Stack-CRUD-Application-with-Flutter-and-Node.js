@@ -2,16 +2,35 @@ import 'package:flutter/material.dart';
 import '../models/user.dart';
 import '../models/task.dart';
 import '../services/api_service.dart';
+import '../widgets/confirm_delete_dialog.dart';
 
-class AdminDashboard extends StatelessWidget {
+class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
+
+  @override
+  State<AdminDashboard> createState() => _AdminDashboardState();
+}
+
+class _AdminDashboardState extends State<AdminDashboard> {
+  late Future<List<User>> users;
+
+  @override
+  void initState() {
+    super.initState();
+    loadUsers();
+  }
+
+  void loadUsers() {
+    users = ApiService.fetchUsers();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Admin Dashboard")),
       body: FutureBuilder<List<User>>(
-        future: ApiService.fetchUsers(),
+        future: users,
+
         builder: (_, snap) {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -32,11 +51,30 @@ class AdminDashboard extends StatelessWidget {
                   ),
                   subtitle: Text(u.email),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete),
+                    icon: const Icon(Icons.delete, color: Colors.red),
                     onPressed: () async {
-                      await ApiService.deleteUser(u.id);
+                      final confirmed = await showConfirmDeleteDialog(
+                        context,
+                        title: "Delete User",
+                        message:
+                            "Are you sure you want to delete this user?\nAll tasks will be lost.",
+                      );
+
+                      if (confirmed != true) return;
+
+                      try {
+                        await ApiService.deleteUser(u.id);
+                        setState(loadUsers);
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Failed to delete user"),
+                          ),
+                        );
+                      }
                     },
                   ),
+
                   children: [
                     FutureBuilder<List<Task>>(
                       future: ApiService.fetchTasks(u.id),

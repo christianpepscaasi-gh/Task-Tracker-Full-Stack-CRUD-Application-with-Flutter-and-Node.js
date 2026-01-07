@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_tracker_flutter/screens/user_form_screen.dart';
 import '../models/user.dart';
 import '../models/task.dart';
 import '../services/api_service.dart';
@@ -42,6 +43,16 @@ class _UserListScreenState extends State<UserListScreen> {
               return UserCardWithTaskSummary(user: user, onRefresh: loadUsers);
             }).toList(),
           );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: const Icon(Icons.person_add),
+        onPressed: () async {
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const UserFormScreen()),
+          );
+          if (result == true) setState(loadUsers);
         },
       ),
     );

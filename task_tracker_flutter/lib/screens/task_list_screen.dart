@@ -3,6 +3,7 @@ import '../models/user.dart';
 import '../models/task.dart';
 import '../services/api_service.dart';
 import 'task_form_screen.dart';
+import '../widgets/confirm_delete_dialog.dart';
 
 class TaskListScreen extends StatefulWidget {
   final User user;
@@ -59,6 +60,31 @@ class _TaskListScreenState extends State<TaskListScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
+          if (snap.data!.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.task_alt, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text(
+                    "No task added yet!",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    "Click the + button to create your first task",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
+            );
+          }
+
           return ListView(
             padding: const EdgeInsets.all(12),
             children: snap.data!.map((t) {
@@ -98,27 +124,39 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       ),
 
                       // STATUS DROPDOWN
-                      DropdownButton<String>(
-                        value: t.status,
-                        underline: const SizedBox(),
-                        items: const [
-                          DropdownMenuItem(
-                            value: "pending",
-                            child: Text("Pending"),
-                          ),
-                          DropdownMenuItem(
-                            value: "in_progress",
-                            child: Text("In Progress"),
-                          ),
-                          DropdownMenuItem(value: "done", child: Text("Done")),
-                        ],
-                        onChanged: (value) async {
-                          await ApiService.updateTask(t.id, {
-                            "status": value,
-                            "userId": widget.user.id,
-                          });
-                          setState(loadTasks);
-                        },
+                      Theme(
+                        data: Theme.of(context).copyWith(
+                          hoverColor: Colors.transparent,
+                          splashColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                        ),
+                        child: DropdownButton<String>(
+                          key: ValueKey(t.status), // 🔥 THIS IS THE REAL FIX
+                          value: t.status,
+                          underline: const SizedBox(),
+                          items: const [
+                            DropdownMenuItem(
+                              value: "pending",
+                              child: Text("Pending"),
+                            ),
+                            DropdownMenuItem(
+                              value: "in_progress",
+                              child: Text("In Progress"),
+                            ),
+                            DropdownMenuItem(
+                              value: "done",
+                              child: Text("Done"),
+                            ),
+                          ],
+                          onChanged: (value) async {
+                            FocusManager.instance.primaryFocus?.unfocus(); // 🔥
+                            await ApiService.updateTask(t.id, {
+                              "status": value,
+                              "userId": widget.user.id,
+                            });
+                            setState(loadTasks);
+                          },
+                        ),
                       ),
 
                       // EDIT / DELETE
@@ -140,8 +178,25 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () async {
-                          await ApiService.deleteTask(t.id);
-                          setState(loadTasks);
+                          final confirmed = await showConfirmDeleteDialog(
+                            context,
+                            title: "Delete Task",
+                            message:
+                                "Are you sure you want to delete this task?",
+                          );
+
+                          if (confirmed != true) return;
+
+                          try {
+                            await ApiService.deleteTask(t.id);
+                            setState(loadTasks);
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Failed to delete task"),
+                              ),
+                            );
+                          }
                         },
                       ),
                     ],
